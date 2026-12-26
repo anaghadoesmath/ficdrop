@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 79 22" fill="none">
+  <title>Ficdrop</title>
+  <defs>
+    <g id="letters" fill-rule="evenodd">
+      <path d="M2 2H13V5H6V8H12V11H6V16H2Z"/>
+      <path d="M15 7H19V16H15Z"/>
+      <path d="M24 6H31V9H26V13H31V16H24V15H22V14H21V8H22V7H24Z"/>
+      <path d="M40 2H44V16H36V15H34V14H33V8H34V7H36V6H40ZM37 9V13H40V9Z"/>
+      <path d="M46 6H50V7H51V6H54V10H51V11H50V16H46Z"/>
+      <path d="M59 6H64V7H66V8H67V14H66V15H64V16H59V15H57V14H56V8H57V7H59ZM60 9V13H63V9Z"/>
+      <path d="M69 6H76V7H77V8H78V14H77V15H76V16H73V20H69ZM73 9V13H75V9Z"/>
+    </g>
+    <path id="heart" d="M14.5 1H16.5V2H17.5V1H19.5V2H20.5V4H19.5V5H18.5V6H17.5V7H16.5V6H15.5V5H14.5V4H13.5V2H14.5Z"/>
+    <linearGradient id="icing" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#fffef0"/><stop offset="1" stop-color="#fff4d9"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#33244e" stroke-width="2" fill="#33244e">
+    <use xlink:href="#letters" y="1"/>
+    <use xlink:href="#letters" y="-.45"/>
+  </g>
+  <use xlink:href="#letters" y="1" fill="#a581bb"/>
+  <use xlink:href="#letters" fill="#ffc5bb"/>
+  <use xlink:href="#letters" y="-.55" fill="url(#icing)"/>
+  <use xlink:href="#heart" fill="#e05283" stroke="#33244e" stroke-width="1.55" paint-order="stroke"/>
+  <path d="M14.5 1H16.5V2H17.5V1H19.5V2H20.5V3H19.5V4H18.5V5H17.5V6H16.5V5H15.5V4H14.5V3H13.5V2H14.5Z" fill="#ff91ad"/>
+  <path d="M14.5 2H15.6V3H14.5Z" fill="#fff0cf"/>
+</svg>

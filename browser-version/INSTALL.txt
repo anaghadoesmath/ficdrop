@@ -1,0 +1,20 @@
+Ficdrop for Chrome
+
+One-time setup
+
+1. Keep this unzipped folder in a permanent location.
+2. Open chrome://extensions in desktop Chrome. Enable Developer mode.
+3. Choose Load unpacked and select this folder containing manifest.json.
+4. Sign in at https://archiveofourown.org in the same Chrome profile if the work requires an account.
+
+Download
+
+Click Ficdrop in the Extensions menu, paste an AO3 work or chapter link and choose Download EPUB. If the current tab is already an AO3 work, Ficdrop fills in its link. For a content warning, review the notice and decide whether to continue. Click History to save a generated EPUB again.
+
+Privacy
+
+The extension requests permission for archiveofourown.org only. Chrome handles the AO3 session. The code never asks for a password or reads cookie values. The browser sends the validated work request directly to AO3 and generates the book locally. No hosting or ChatGPT account is needed.
+
+Only works you can read on AO3 are supported. If AO3 or your browser limits requests, check that you can see the work in this profile. Chrome cookie settings can prevent an extension from sharing the signed-in session. No option changes your browser settings or grants access to a locked work.
+
+Keep this folder until you remove the extension using chrome://extensions.

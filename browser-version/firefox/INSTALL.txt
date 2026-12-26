@@ -1,0 +1,23 @@
+Ficdrop for desktop Firefox 142 or newer
+
+Temporary installation
+
+1. Enter about:debugging#/runtime/this-firefox in Firefox's address bar.
+2. Choose Load Temporary Add-on. Select ficdrop-firefox.zip or select manifest.json in its unzipped folder.
+3. Ficdrop opens in a new tab. To reopen it, click Ficdrop in the Extensions menu. You can pin its book icon to the toolbar.
+
+The unsigned add-on lasts until Firefox restarts. Load it again after a restart. A permanent installation on standard Firefox requires a Mozilla-signed copy.
+
+Save a fic
+
+Sign in at https://archiveofourown.org/ in a regular tab for members-only works. Use the same Firefox profile outside of a separate container or private window.
+
+Click Ficdrop while viewing a work on AO3 to fill in its link, or paste a work or chapter link. Choose Download EPUB. If AO3 shows a content warning, review it and decide whether to continue. You can save the EPUB again from History while the tab stays open.
+
+If access to AO3 is disabled, open about:addons, select Ficdrop and enable the archiveofourown.org permission. If a work requires an account, check that you can read it on AO3 before retrying.
+
+Privacy
+
+Ficdrop needs access to archiveofourown.org. When you click its icon on an AO3 work, it uses the work number to fill in the form. Download EPUB sends the work request and any explicit content confirmation directly to AO3. Firefox can attach your AO3 session. Ficdrop does not ask for your password or read cookie values.
+
+Book creation and file imports stay on this device. Ficdrop uses no analytics, Cloudflare backend or ChatGPT account. Its five most recent books stay in tab memory until you clear history, reload or close the tab. Saved files remain in your downloads.

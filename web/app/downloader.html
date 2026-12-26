@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#9c93eb">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Paste an Archive of Our Own work or chapter link to download the whole fic as an EPUB for offline reading.">
+  <title>Ficdrop — AO3 to EPUB</title>
+  <link rel="icon" type="image/svg+xml" href="./book.svg">
+  <link rel="preload" href="./nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <div class="stars" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <nav aria-label="Tools">
+    <button class="key history-key" type="button" id="open-history" aria-haspopup="dialog">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5v6h6M2.7 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg>
+      History
+    </button>
+    <button class="key help-key" type="button" id="open-help" aria-haspopup="dialog" aria-label="How it works" title="How it works">
+      <svg viewBox="0 0 10 14" width="15" height="21" fill="currentColor" aria-hidden="true">
+        <path d="M2 0H8V1H9V2H10V6H9V7H7V8H6V10H3V7H4V6H6V5H7V3H6V2H4V3H3V5H0V2H1V1H2ZM3 11H6V14H3Z"/>
+      </svg>
+    </button>
+  </nav>
+  <main>
+    <header>
+      <h1>
+        <svg viewBox="0 0 46 54" class="sparkles" aria-hidden="true">
+          <g id="twinkle" fill="#ffe38e" stroke="#49345c" stroke-width="4.4" paint-order="stroke">
+            <path d="M24 3H29V11H33V15H40V20H33V24H29V32H24V24H20V20H13V15H20V11H24Z"/>
+            <path d="M8 33H12V39H18V43H12V49H8V43H2V39H8Z"/>
+          </g>
+          <path d="M24 10H27V16H21V14H24Z" fill="#fffce2"/>
+        </svg>
+        <img class="logo" src="./ficdrop.svg" alt="Ficdrop" width="380" height="110">
+        <svg viewBox="0 0 46 54" class="sparkles right" aria-hidden="true">
+          <use href="#twinkle"/><path d="M24 10H27V16H21V14H24Z" fill="#fffce2"/>
+        </svg>
+      </h1>
+      <p>Save your favorite AO3 fics as EPUBs.</p>
+    </header>
+
+    <section class="window" aria-label="EPUB downloader">
+      <div class="panel">
+        <form id="converter" novalidate>
+          <div class="label-line">
+            <label for="work"><img src="./book.svg" alt="" width="30" height="25"> AO3 work link</label>
+            <svg class="hearts" viewBox="0 0 39 10" aria-hidden="true">
+              <g id="heart">
+                <path fill="#462847" d="M1 1H2V0H5V1H6V0H9V1H10V2H11V5H10V6H9V7H8V8H7V9H6V10H5V9H4V8H3V7H2V6H1V5H0V2H1Z"/>
+                <path fill="#f36f91" d="M1 2H2V1H5V2H6V1H9V2H10V5H9V6H8V7H7V8H6V9H5V8H4V7H3V6H2V5H1Z"/>
+                <path fill="#ff9bad" d="M1 2H2V1H5V2H6V1H8V2H9V4H8V5H7V6H6V7H4V6H3V5H2V4H1Z"/>
+                <path fill="#fff5d9" d="M2 2H4V3H3V4H2Z"/>
+              </g>
+              <use href="#heart" x="14"/><use href="#heart" x="28"/>
+            </svg>
+          </div>
+          <div class="field">
+            <svg class="icon chain" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6M10.5 6.5 13 4a5 5 0 0 1 7 7l-2.5 2.5M13.5 17.5 11 20a5 5 0 0 1-7-7l2.5-2.5"/></svg>
+            <input id="work" type="text" inputmode="url" autocorrect="off" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go" placeholder="https://archiveofourown.org/works/..." aria-describedby="message" required>
+            <button type="button" class="paste" id="paste">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="5" rx="1.5"/><path d="M8 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3"/></svg>
+              Paste
+            </button>
+            <button id="clear" type="button" class="icon-key" aria-label="Clear link" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <p id="message" class="message" role="alert" hidden></p>
+          <button class="download" type="submit">
+            <svg viewBox="0 0 22 22" width="24" height="24" fill="currentColor" aria-hidden="true">
+              <path d="M9 1H13V10H15V8H18V11H16V13H14V15H12V17H10V15H8V13H6V11H4V8H7V10H9ZM1 15H4V18H18V15H21V21H1Z"/>
+            </svg>
+            <span id="cta">Download EPUB</span>
+          </button>
+        </form>
+        <p id="member-tip" hidden>Members-only fic? <a href="https://archiveofourown.org/" target="_blank" rel="noopener noreferrer">Sign in on AO3</a> in this browser first.</p>
+        <div class="import-row" id="imports">
+          <input hidden id="file" type="file" accept=".html,.htm,.xhtml,text/html,application/xhtml+xml">
+          <button id="import" type="button">
+            <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h8v4M3 19h16l3-7H6z"/></svg>
+            Import AO3 HTML
+          </button>
+          <span>or</span>
+          <button id="paste-page" type="button">Paste entire work</button>
+        </div>
+        <div id="rescue" hidden>
+          <a id="fallback" rel="noopener noreferrer" target="_blank">Open work on AO3</a>
+          <p id="session-hint" hidden></p>
+        </div>
+        <div id="requested" role="status" hidden>
+          <p><strong id="ready"></strong></p>
+          <p><span id="details"></span> · <a id="again">Save EPUB again</a></p>
+        </div>
+        <noscript>Please enable JavaScript to turn a work link into an EPUB download.</noscript>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="warning" aria-labelledby="warning-title" aria-describedby="warning-body">
+    <div class="panel">
+      <h2 id="warning-title">AO3 content warning</h2>
+      <p id="warning-body">AO3 says <a id="warning-link" target="_blank" rel="noopener noreferrer">this work</a> may contain adult content. Continue only if you’re willing to view it.</p>
+      <div class="warning-actions">
+        <button type="button" id="cancel" class="key" autofocus>Cancel</button>
+        <button type="button" id="proceed" class="key">Continue &amp; download</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="panel">
+      <div class="dialog-heading">
+        <h2 id="help-title">How it works</h2>
+        <button type="button" aria-label="Close" class="icon-key close" autofocus>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <p>Paste a work or chapter link from <a href="https://archiveofourown.org/" target="_blank" rel="noopener noreferrer">Archive of Our Own</a>. You can also enter the work ID, the number after <b>/works/</b> in the link.</p>
+      <p id="how-download">Choose <strong>Download EPUB</strong>. Ficdrop fetches the public work and your browser builds the book. If AO3 shows a content warning, you can confirm it for that work. For members-only fics, sign in on AO3 and use the Ficdrop extension for Firefox or Chrome.</p>
+      <h3>Already have the fic open?</h3>
+      <p>On AO3 choose <b>Entire Work</b>, select all and copy. Use <b>Paste entire work</b> here, or paste directly into the link field.</p>
+      <p>You can also use <b>Import AO3 HTML</b> with a saved web page or AO3’s HTML download. Files and copied pages stay on this device.</p>
+      <p class="fineprint">Ficdrop is independent of AO3. External images appear as links. Books in History stay in this tab until you clear the list, refresh or close it.</p>
+    </div>
+  </dialog>
+  <dialog id="history" aria-labelledby="history-title">
+    <div class="panel">
+      <div class="dialog-heading">
+        <h2 id="history-title">History</h2>
+        <button type="button" aria-label="Close" class="icon-key close" autofocus>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <p class="intro">Your last five books are available until you refresh or close this tab.</p>
+      <p id="empty">No books yet.</p>
+      <ul id="recent"></ul>
+      <button class="text-button" type="button" id="clear-history">Clear history</button>
+    </div>
+  </dialog>
+  <template id="entry">
+    <li>
+      <a class="work"></a>
+      <a class="again">Download EPUB</a>
+    </li>
+  </template>
+</body>
+</html>

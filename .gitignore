@@ -1,0 +1,19 @@
+# Local editor, runtime and hosting state
+.DS_Store
+.env
+.env.*
+.dev.vars*
+.openai/
+.sites-runtime/
+.wrangler/
+node_modules/
+__pycache__/
+web-ext-artifacts/
+*.epub
+*.xpi
+
+# Local hosted-site workspace and unpacked copies
+/ficdrop/
+/Ficdrop-Firefox/
+/Ficdrop-Chrome/
+/Ficdrop-Local/
