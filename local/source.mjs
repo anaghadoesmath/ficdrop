@@ -1,4 +1,6 @@
 // This client replaces the public-only web client in the local build.
+import { currentLimit, rememberLimit } from './limits.mjs';
+
 export const usesBrowserSession = false;
 export const sessionHint = 'Sign in using the AO3 window opened by Ficdrop. Leave it open, return here and choose Download EPUB again.';
 
@@ -19,11 +21,12 @@ toggle.id = 'session-toggle';
 toggle.className = 'key';
 tip.replaceChildren(status, document.createTextNode(' '), toggle);
 tip.hidden = false;
-document.getElementById('how-download').textContent = 'Your computer requests the entire work from AO3 and makes the EPUB locally. For members-only works, choose Sign in on AO3. Use the separate window to sign in, keep it open and return here to download. Close that window to end the session.';
+document.getElementById('how-download').textContent = 'Download EPUB briefly opens a browser window for public works. For members-only works, choose Sign in on AO3. Keep that window open and return here to download. If the complete work is already open in that window, Ficdrop can use it without requesting it again.';
 
 let active = false;
 let busy = false;
 function render(open) {
+  if (active !== open) document.getElementById('work').dispatchEvent(new Event('input'));
   active = open;
   status.textContent = open ? 'Keep the AO3 sign-in window open.' : 'Members-only fic?';
   toggle.textContent = open ? 'End session' : 'Sign in on AO3';
@@ -37,9 +40,12 @@ async function session(action) {
     status.textContent = action === 'open' ? 'Opening the AO3 sign-in window…' : 'Closing the AO3 window…';
   }
   try {
+    const pause = currentLimit();
+    if (action === 'open' && pause) throw pause;
     const res = await fetch('/api/session', {
       method: 'POST', headers, body: JSON.stringify({ action }), signal: AbortSignal.timeout(65000)
     });
+    if (res.status === 429) throw rememberLimit(res);
     const result = await res.json();
     if (!res.ok) throw new Error(result.error);
     render(result.open);
@@ -63,11 +69,18 @@ if (key) {
 }
 
 export async function requestWork(id, confirmed) {
+  const pause = currentLimit();
+  if (pause && !active) throw pause;
   const response = await fetch('/api/work', {
-    method: 'POST', headers, body: JSON.stringify(confirmed === true ? { id, confirmed: true } : { id }),
+    method: 'POST', headers, body: JSON.stringify({ id, confirmed: confirmed === true, openOnly: !!pause }),
     signal: AbortSignal.timeout(26000)
   });
   if (!response.ok) {
+    if (pause || response.status === 429) {
+      const error = pause || rememberLimit(response);
+      if (active) error.message += ' You can still use an Entire Work tab already open in the AO3 window.';
+      throw error;
+    }
     const problem = await response.json().catch(() => null);
     if (response.status === 403 && /sign-in/.test(problem?.error || '')) {
       const error = new Error('AO3 requires a sign-in for this work.');

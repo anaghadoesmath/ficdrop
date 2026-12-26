@@ -137,11 +137,11 @@ test('a public work is returned as inert text and confirmation applies only to t
 });
 
 test('AO3 errors are reported as JSON without exposing the response page', async t => {
-  const statuses = [403, 404, 429, 503];
+  const statuses = [403, 404, 503, 429];
   const {post, upstream} = await start(t, () => new Response('upstream page', {
     status: statuses.shift(), headers: {'Content-Type': 'text/html'}
   }));
-  for (const expected of [403, 404, 429, 502]) {
+  for (const expected of [403, 404, 502, 429]) {
     const result = await post({id: '42'});
     assert.equal(result.status, expected);
     assert.match(result.headers['content-type'], /^application\/json/);
@@ -149,4 +149,36 @@ test('AO3 errors are reported as JSON without exposing the response page', async
     assert.doesNotMatch(result.body.toString(), /upstream page/);
   }
   assert.equal(upstream.mock.callCount(), 4);
+});
+
+test('one rate limit pauses the entire local server without retrying', async t => {
+  const {post, upstream} = await start(t, () => new Response('slow down', {
+    status: 429, headers: {'retry-after': '75'}
+  }));
+  for (const id of ['7', '7', '8']) {
+    const res = await post({id});
+    assert.equal(res.status, 429);
+    assert.ok(Number(res.headers['retry-after']) > 0);
+    assert.ok(Number(res.headers['retry-after']) <= 75);
+  }
+  assert.equal(upstream.mock.callCount(), 1);
+});
+
+test('a concurrent second download does not create a second work request', async t => {
+  const entered = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  const {post, upstream} = await start(t, async () => {
+    entered.resolve();
+    await release.promise;
+    return new Response('work', {headers: {'content-type':'text/html'}});
+  });
+  const first = post({id:'42'});
+  await entered.promise;
+  try {
+    assert.equal((await post({id:'42'})).status, 409);
+    assert.equal(upstream.mock.callCount(), 1);
+  } finally {
+    release.resolve();
+  }
+  assert.equal((await first).status, 200);
 });

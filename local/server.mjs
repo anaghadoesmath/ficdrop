@@ -6,7 +6,8 @@ import { createServer as httpServer } from 'node:http';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { fetchWork } from '../web/app/api/work/fetch-work.mjs';
-import { createSession } from './session.mjs';
+import { createSession, guestWorkLoader } from './session.mjs';
+import { retryWindow } from '../web/public/limits.mjs';
 
 const host = '127.0.0.1';
 const maxBody = 1024;
@@ -18,7 +19,7 @@ const files = new Map([
 
 // No user-controlled string is ever used as a filesystem path.
 for (const [type, names] of [
-  ['text/javascript; charset=utf-8', ['app.mjs', 'work.mjs', 'source.mjs', 'document.mjs',
+  ['text/javascript; charset=utf-8', ['app.mjs', 'work.mjs', 'limits.mjs', 'document.mjs',
     'extract.mjs', 'epub.mjs', 'fflate.mjs']],
   ['text/css; charset=utf-8', ['style.css']],
   ['image/svg+xml', ['book.svg', 'ficdrop.svg']],
@@ -36,7 +37,14 @@ function reject(res, status, error) {
   res.end(JSON.stringify({error}));
 }
 
-async function handle(req, res, load, session, key) {
+function waitResponse(res, pause) {
+  const delay = Math.max(1, Math.ceil((pause.until - Date.now()) / 1000));
+  res.setHeader('Retry-After', String(delay));
+  if (!pause.specified) res.setHeader('X-Ficdrop-Wait', 'suggested');
+  return reject(res, 429, 'AO3 is limiting requests. Please wait before trying again.');
+}
+
+async function handle(req, res, load, session, key, traffic) {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -92,9 +100,14 @@ async function handle(req, res, load, session, key) {
   if (path === '/api/session') {
     if (!authorized) return reject(res, 403, 'Open the full address printed by the Ficdrop launcher.');
     if (input?.action === 'open') {
+      if (traffic.pause?.until > Date.now()) return waitResponse(res, traffic.pause);
       try {
         await session.open();
-      } catch {
+      } catch (error) {
+        if (error.status === 429) {
+          traffic.pause = retryWindow(error.retryAfter);
+          return waitResponse(res, traffic.pause);
+        }
         return reject(res, 503, 'Couldn’t open AO3. Check your connection and make sure Chrome or Edge is installed.');
       }
     } else if (input?.action === 'close') {
@@ -105,16 +118,35 @@ async function handle(req, res, load, session, key) {
     res.writeHead(200, {'Content-Type': 'application/json'});
     return res.end(JSON.stringify({open: !!session.load}));
   }
-  const request = authorized && session.load ? session.load : load;
-  const result = await fetchWork(input?.id, request, input?.confirmed === true);
+  const id = input?.id;
+  if (typeof id !== 'string' || !/^[1-9]\d{0,17}$/.test(id)) return reject(res, 400, 'Enter a valid work ID.');
+  const signed = authorized && session.load;
+  const opened = signed ? await session.readOpen(id) : null;
+  // An already loaded work never requests AO3, even during a pause. New
+  // requests share one cooldown across all tabs and both login states.
+  if (!opened && traffic.pause?.until > Date.now()) return waitResponse(res, traffic.pause);
+  if (!opened && input?.openOnly === true) return reject(res, 409, 'No complete work tab is open.');
+  if (!opened && traffic.pending) return reject(res, 409, 'A work is already loading. Please wait.');
+  if (!opened) traffic.pending = true;
+  let result;
+  try {
+    result = await fetchWork(id, opened ? () => opened : signed || load, input?.confirmed === true);
+    if (result.status === 429) {
+      traffic.pause = retryWindow(result.headers.get('retry-after'));
+      return waitResponse(res, traffic.pause);
+    }
+  } finally {
+    if (!opened) traffic.pending = false;
+  }
   res.writeHead(result.status, {'Content-Type': result.headers.get('content-type')});
   await pipeline(result.body, res);
 }
 
 // The optional fetch implementation lets tests run without contacting AO3.
-export function createServer(load = fetch, {key = randomUUID(), session = createSession()} = {}) {
+export function createServer(load = guestWorkLoader(), {key = randomUUID(), session = createSession()} = {}) {
+  const traffic = {pending: false, pause: null};
   const server = httpServer({requestTimeout: 15000, headersTimeout: 10000}, (req, res) => {
-    handle(req, res, load, session, key).catch(() => {
+    handle(req, res, load, session, key, traffic).catch(() => {
       if (res.headersSent) res.destroy();
       else reject(res, 500, 'Couldn’t load Ficdrop. Check that both local and web were extracted.');
     });
@@ -141,7 +173,7 @@ if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[
   }
   const key = randomUUID();
   const session = createSession();
-  const server = createServer(fetch, {key, session});
+  const server = createServer(undefined, {key, session});
   server.on('error', () => {
     console.error('Couldn’t start the local server. Check whether local connections are allowed.');
     process.exitCode = 1;

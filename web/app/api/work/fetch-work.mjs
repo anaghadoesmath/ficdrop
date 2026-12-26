@@ -21,7 +21,13 @@ export async function fetchWork(id, load = fetch, confirmed = false) {
       signal: controller.signal, redirect: 'manual', credentials: 'omit',
       headers: {Accept: 'text/html', 'User-Agent': 'Ficdrop/1.0 (personal EPUB reader)'}
     });
-    if (res.status === 429) return error(429, 'AO3 is limiting requests. Try again later or import the page.');
+    if (res.status === 429) {
+      const response = error(429, 'AO3 is limiting requests. Please wait before trying again.');
+      const wait = res.headers.get('retry-after');
+      if (wait && wait.length <= 64) response.headers.set('Retry-After', wait);
+      await res.body?.cancel().catch(() => {});
+      return response;
+    }
     if (res.status === 404) return error(404, 'AO3 couldn’t find this work. Check the link or open it on AO3.');
     const destination = res.headers.get('location');
     if (res.status >= 300 && res.status < 400 && destination) {

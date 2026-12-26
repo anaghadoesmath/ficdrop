@@ -1,9 +1,12 @@
 import { linksFor } from './work.mjs';
+import { currentLimit, rememberLimit } from './limits.mjs';
 
 export const usesBrowserSession = true;
 export const sessionHint = 'Sign in on AO3 in a regular tab in this browser profile, then retry the link. A private window or a separate container can have its own sign-in.';
 
 export async function requestWork(id, confirmed = false) {
+  const pause = currentLimit();
+  if (pause) throw pause;
   // linksFor validates the number. A pasted URL never determines the host.
   const url = new URL(linksFor(id).entire);
   if (confirmed === true) url.searchParams.set('view_adult', 'true');
@@ -21,7 +24,7 @@ export async function requestWork(id, confirmed = false) {
     problem.requiresLogin = true;
     throw problem;
   }
-  if (response.status === 429) throw new Error('AO3 is limiting requests. Please try again later.');
+  if (response.status === 429) throw rememberLimit(response);
   if (response.status === 404) throw new Error('AO3 couldn’t find this work. Check the link.');
   if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
     throw new Error('AO3 didn’t send a work page. Check the link in this browser profile.');

@@ -25,7 +25,9 @@ The files linked above are ready to use. If GitHub opens the file preview, choos
 
 For a members-only work you must have permission to read it on AO3. In the local app, click **Sign in on AO3**, sign in on the official site in the new window and leave that window open. Return to Ficdrop to download. Click **End session** when finished.
 
-Books include chapter navigation, author, summaries, notes and basic formatting. External illustrations appear as links. You can also import an existing AO3 HTML file. If AO3 is unavailable or rate-limits requests, wait before trying again.
+Books include chapter navigation, author, summaries, notes and basic formatting. External illustrations appear as links. You can also import an existing AO3 HTML file.
+
+The local app briefly opens a browser window to load public works. If AO3 rate-limits a request, Ficdrop shows the retry time and pauses new requests. When AO3 supplies no retry time, the app waits two minutes. There are no automatic retries. **Save EPUB again** and **History** save existing downloads without contacting AO3. You can also reuse a complete work already open in the local app’s AO3 sign-in window.
 
 ## Privacy
 

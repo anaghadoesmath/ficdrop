@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Ficdrop",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Download an AO3 work as an EPUB. Paste a link or open Ficdrop while reading. Sign in on AO3 for members-only works.",
   "browser_specific_settings": {
     "gecko": {

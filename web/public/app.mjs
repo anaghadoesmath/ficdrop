@@ -16,6 +16,8 @@ const history = element('history');
 const recent = [];
 const warning = element('warning');
 let awaitingConfirmation = null;
+let retryTimer;
+let readyId = null;
 if (usesBrowserSession) {
   element('member-tip').hidden = false;
   element('how-download').textContent = 'Choose Download EPUB to request the entire work directly from AO3 using your session in this browser. You can also open Ficdrop while viewing a fic to fill in its link. The book is created on this device.';
@@ -38,6 +40,9 @@ function showMessage(text, invalid = false) {
 }
 
 function onEdit() {
+  clearTimeout(retryTimer);
+  readyId = null;
+  if (!field.disabled) element('cta').textContent = 'Download EPUB';
   awaitingConfirmation = null;
   if (warning.open) warning.close();
   paste.hidden = !!field.value;
@@ -77,7 +82,7 @@ function setBusy(label) {
     control.disabled = !!label;
   }
   form.setAttribute('aria-busy', String(!!label));
-  element('cta').textContent = label || 'Download EPUB';
+  element('cta').textContent = label || (readyId ? 'Save EPUB again' : 'Download EPUB');
 }
 
 function saveBook(book) {
@@ -116,7 +121,20 @@ async function convert(getHtml, id, confirmed = false) {
       onEdit();
     }
     saveBook(book);
+    readyId = id || null;
   } catch (err) {
+    if (err.retryAt) {
+      const reminder = recent.length ? ' History can save your recent EPUBs again.' : '';
+      showMessage(err.message + reminder);
+      // Never issue an automatic retry. Only update the text once the pause ends.
+      const refresh = () => {
+        const delay = err.retryAt - Date.now();
+        if (delay > 0) retryTimer = setTimeout(refresh, Math.min(delay, 3600000));
+        else showMessage('The pause has ended. Choose Download EPUB to try again.');
+      };
+      refresh();
+      return;
+    }
     if (id && err instanceof ContentWarning && !confirmed) {
       awaitingConfirmation = id;
       element('warning-link').href = linksFor(id).entire;
@@ -163,6 +181,10 @@ form.addEventListener('submit', event => {
   if (error) {
     showMessage(error, true);
     field.focus();
+    return;
+  }
+  if (id === readyId && !requested.hidden) {
+    element('again').click();
     return;
   }
   downloadById(id);
@@ -225,6 +247,8 @@ element('clear-history').addEventListener('click', () => {
   for (const book of recent) URL.revokeObjectURL(book.url);
   recent.length = 0;
   requested.hidden = true;
+  readyId = null;
+  element('cta').textContent = 'Download EPUB';
   element('again').removeAttribute('href');
   showHistory();
   history.querySelector('.close').focus();

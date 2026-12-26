@@ -15,6 +15,7 @@ function fixture() {
   page.isClosed = () => false;
   browser.close = async () => { browser.emit('disconnected'); };
   browser.newContext = async () => ({
+    pages: () => [],
     newPage: async () => page,
     request: {
       get: async (url, options) => {
@@ -85,4 +86,47 @@ test('authenticated requests are restricted to exact AO3 work URLs', async () =>
     'https://archiveofourown.org/users/login', 'https://archiveofourown.org/works/7?view_full_work=true&other=1']) {
     await assert.rejects(load(url, {signal: new AbortController().signal}), /Invalid work URL/);
   }
+});
+
+test('the guest window makes a single work navigation and never falls back after a response', async t => {
+  const {guestWorkLoader} = await import('./session.mjs');
+  const target = 'https://archiveofourown.org/works/42?view_full_work=true';
+  const fallback = t.mock.fn(() => assert.fail('unexpected second request'));
+  const calls = [];
+  let closed = 0;
+  for (const status of [200,429]) {
+    const result = {
+      url: () => target, status: () => status, request: () => ({isNavigationRequest: () => true}),
+      headers: () => ({'content-type':'text/html', 'retry-after':'90', 'set-cookie':'private'}),
+      body: async () => { assert.equal(status, 200); return Buffer.from('whole work'); }
+    };
+    const launch = async () => ({
+      newContext: async () => ({
+        route: async () => {},
+        newPage: async () => Object.assign(new EventEmitter(), {
+          async goto(url) { calls.push(url); this.emit('response', result); return result; }
+        })
+      }),
+      close: async () => { closed++; }
+    });
+    const response = await guestWorkLoader(launch, fallback)(target, {signal: AbortSignal.timeout(5000)});
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get('set-cookie'), null);
+    assert.equal(response.headers.get('retry-after'), '90');
+    assert.equal(await response.text(), status === 200 ? 'whole work' : '');
+  }
+  assert.equal(fallback.mock.callCount(), 0);
+  assert.deepEqual(calls,[target,target]);
+  assert.equal(closed,2);
+});
+
+test('a public link can use direct retrieval if a browser cannot start, never after navigation', async t => {
+  const {guestWorkLoader} = await import('./session.mjs');
+  const direct = t.mock.fn(async () => new Response('direct'));
+  const load = guestWorkLoader(async () => {throw new Error('No browser');}, direct);
+  const options = {signal: AbortSignal.timeout(1000)};
+  await assert.rejects(load('https://example.org/works/1', options), /Invalid/);
+  const url='https://archiveofourown.org/works/1?view_full_work=true';
+  assert.equal(await (await load(url, options)).text(), 'direct');
+  assert.equal(direct.mock.callCount(),1);
 });

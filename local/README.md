@@ -14,7 +14,9 @@ Ficdrop opens a tab in your default browser. Keep the terminal window open. If a
 
 ## Download a fic
 
-Paste a work or chapter link and click **Download EPUB**. Confirm any content warning you want to proceed past. Ficdrop requests the full work and builds the EPUB on this device. Saved HTML files can also be converted offline.
+Paste a work or chapter link and click **Download EPUB**. For public works, Ficdrop briefly opens Chrome, Edge or Chromium to read the work document. It skips embedded images, scripts and styles. If a supported browser cannot start, the app can request the public page directly. A response from AO3 never triggers a second attempt through another route.
+
+Review any AO3 content warning before continuing. The browser creates your EPUB on this device. **Save EPUB again** and **History** reuse existing files. To request a fresh copy, edit or re-paste the link. Saved HTML files can also be converted offline.
 
 ### Members-only links
 
@@ -25,6 +27,12 @@ Paste a work or chapter link and click **Download EPUB**. Confirm any content wa
 
 You must be able to read the work on AO3. If AO3 asks for another verification or your session expires, check the separate window and sign in again. Closing the Ficdrop tab alone leaves the local server running.
 
+## If AO3 asks you to wait
+
+[AO3’s request limits](https://archive.transformativeworks.org/known_issues) can apply to a shared IP address. Other tabs and devices can count toward the same limit. The app shows when to try again. If AO3 gives no retry time, Ficdrop pauses new requests for two minutes. AO3 may need longer. Ficdrop never retries automatically.
+
+If the matching **Entire Work** page is already open in Ficdrop’s AO3 sign-in window, keep it open and submit the fic link. Ficdrop can use the complete work directly during a pause. It only checks the matching work in its own temporary window. It cannot read tabs in your regular browser.
+
 ## How it works
 
-The server listens on this computer at `127.0.0.1`. The private launcher link authorizes requests to the separate AO3 session. Playwright opens a fresh browser context, and requests for the work use the session that AO3 established in that window. Ficdrop never asks for passwords or copied cookies, exports a login profile, or stores a reading list on its server. Your browser keeps saved downloads. Neither Cloudflare nor a ChatGPT account is needed.
+The server listens on this computer at `127.0.0.1`. The private launcher link authorizes requests to the separate AO3 session. Playwright opens a fresh browser context, and requests for the work use the session that AO3 established in that window. Ficdrop never asks for passwords or copied cookies, exports a login profile, or stores a reading list on its server. The browser can store the pause deadline to prevent duplicate requests across tabs. Neither Cloudflare nor a ChatGPT account is needed.
